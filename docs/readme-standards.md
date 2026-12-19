@@ -67,28 +67,17 @@ Choose the set that matches the repo’s **primary deliverable**. Do not invent 
 
 #### Image producers (`*-dev` that publish GHCR)
 
-**Required (in roughly this order after License):**
+**Required, in this order:**
 
-| Badge | Purpose | Example |
-|-------|---------|---------|
-| **Docker image** | Signals “this repo produces a container image” | `[![Docker](https://img.shields.io/badge/Docker-image-blue?logo=docker&logoColor=white)](https://docs.docker.com/)` |
-| **GHCR** | Links to the published package page | `[![GHCR](https://img.shields.io/badge/GHCR-<package>--name-blue?logo=github)](https://github.com/users/xgic/packages/container/package/<package-name>)` |
-| **Release** | Semver / release discovery | `[![Release](https://img.shields.io/github/v/release/xgic/<repo>)](https://github.com/xgic/<repo>/releases)` |
-| **CI** | Build/publish health | Workflow badge (above) |
+1. License, linked to `LICENSE`
+2. Docker image, linked to the Docker documentation
+3. GHCR package. Encode a hyphen in the badge message as `--`. Link to `https://github.com/users/xgic/packages/container/package/<package>`
+4. Release, linked to that repository's releases
+5. CI, linked to the pull-request workflow badge
 
-**Optional on producers:**
+A Docker Compose badge follows the Docker image badge when the producer ships Compose used to develop or smoke the image. The Docker image badge stays. Stack badges follow CI. Each stack badge shows the major.minor of a committed pin and changes in the same pull request as that pin.
 
-| Badge | When to add |
-|-------|-------------|
-| **Docker Compose** | Producer **ships first-class Compose** used to develop or smoke the image (e.g. [payload-cms-dev](https://github.com/xgic/payload-cms-dev)). |
-| Product / runtime (Payload, Python, …) | When it clarifies the stack without crowding the first row |
-
-**Do not** replace the **Docker image** badge with **Docker Compose** on a pure image producer. Compose-first operator experience lives on the **clean template** repo ([ADR-0001](adr/0001-xgic-gitlab-architecture-and-repository-naming.md)).
-
-**Reference producers:**
-
-- [payload-cms-dev](https://github.com/xgic/payload-cms-dev) — image + Compose + GHCR + Release (Compose is first-class in the producer)  
-- [gitlab-dev](https://github.com/xgic/gitlab-dev) — image + GHCR + Release (Compose stack lives on [gitlab](https://github.com/xgic/gitlab))
+Reference: [wagtail-dev](https://github.com/xgic/wagtail-dev). [gitlab-dev](https://github.com/xgic/gitlab-dev) is the producer whose Compose stack lives on [gitlab](https://github.com/xgic/gitlab) ([ADR-0001](adr/0001-xgic-gitlab-architecture-and-repository-naming.md)).
 
 **GitHub Release is mandatory for final image lines.** Publishing only to GHCR (or only creating a git tag) is an
 incomplete release. Prefer:
@@ -116,19 +105,22 @@ Consumers pin that tag. The registry digest stays in the release record. `latest
 
 #### Clean templates (consume published image / Compose stack)
 
-**Required:** License, **Docker Compose** (operator surface), **Release** of the **producer** (or image pin badge) when the template pins a published image, CI if present.
+**Required, in this order,** when the template pins a GHCR image. Reference: [wagtail](https://github.com/xgic/wagtail/blob/main/README.md).
 
-**Optional:** Product badge (e.g. GitLab EE, Payload CMS), GHCR link to the **consumed** package.
+1. License, linked to `LICENSE`
+2. Docker Compose, linked to the Docker Compose documentation
+3. Producer release: `https://img.shields.io/github/v/release/xgic/<producer>?label=<producer>&logo=github`, linked to that producer's releases
+4. GHCR image of the consumed package, with hyphens in the badge message encoded as `--`
+5. Use this template, linked to `https://github.com/xgic/<repo>/generate`
+6. CI, linked to the pull-request workflow badge
 
-**Example Compose badge:**
-
-```markdown
-[![Docker Compose](https://img.shields.io/badge/Docker-Compose-blue?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-```
+Stack badges follow that row. Each one shows the major.minor of a committed pin and changes in the same pull request as that pin. A Dev Containers badge follows the row only when the quick start is a Dev Container.
 
 #### PyPI libraries / CLI modules
 
-**Required when published:** License, **PyPI**, **Python versions** (or static Python 3.14+), **Release**, CI.
+**Required when published, in this order:** License, PyPI, Python from `pypi/pyversions`, stable GitHub Release, CI. Reference: [gitlab-cli](https://github.com/xgic/gitlab-cli).
+
+A static Python badge, or `include_prereleases` while a stable release exists, is outside this row. A producer release badge and a GHCR badge follow CI only when that repository documents a consumed image.
 
 ```markdown
 [![PyPI](https://img.shields.io/pypi/v/<dist>.svg)](https://pypi.org/project/<dist>/)
@@ -178,8 +170,9 @@ Before opening a README PR: open each badge URL in a browser or `curl -I` and co
 - [ ] First screen states purpose and audience  
 - [ ] Quick start present (or justified absence for pure standards hubs)  
 - [ ] Architecture / ADR links not crowding the lede  
-- [ ] **Badge set matches repo type** (image producer / template / PyPI module / hub)  
-- [ ] Image producers include **Docker image + GHCR + Release + CI** (Compose only if first-class on producer)
+- [ ] **Badge set matches repo type and the order in this document** (image producer / template / PyPI module / hub)
+- [ ] Image producers use License, Docker image, GHCR, Release, and CI, in that order
+- [ ] A template that pins a GHCR image uses License, Docker Compose, the producer release, the GHCR package, Use this template, and CI, in that order
 - [ ] A template that pins a GHCR image uses the same `X.Y.Z` as the producer release and the image tag  
 - [ ] Badges resolve (no shields 404); GHCR package URL matches the published package name  
 - [ ] Full HTTPS links to sibling `xgic/*` repos  
