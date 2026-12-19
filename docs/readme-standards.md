@@ -100,6 +100,20 @@ incomplete release. Prefer:
 PyPI modules still follow [python-package-release.md](python-package-release.md). Image producers use the same
 **Release-required** rule with GHCR as the distribution channel.
 
+### One version for a template and its image
+
+The image producer, the GHCR tag, and the template that pins that image use one semantic version.
+
+For each pair, the same `X.Y.Z` is:
+
+- the producer repository's stable GitHub Release `vX.Y.Z`
+- the GHCR tag `name:X.Y.Z`
+- the template repository's GitHub Release `vX.Y.Z`
+
+The template's committed image reference is `name:X.Y.Z`. A template release exists only for a version the producer has published. Template changes that do not change the pin ship in the next release that changes the pin.
+
+Consumers pin that tag. The registry digest stays in the release record. `latest` is published and moves when a stable `X.Y.Z` is published. A `main` build publishes the `main` tag. Upstream product tags, such as GitLab EE, keep the vendor's version.
+
 #### Clean templates (consume published image / Compose stack)
 
 **Required:** License, **Docker Compose** (operator surface), **Release** of the **producer** (or image pin badge) when the template pins a published image, CI if present.
@@ -165,7 +179,8 @@ Before opening a README PR: open each badge URL in a browser or `curl -I` and co
 - [ ] Quick start present (or justified absence for pure standards hubs)  
 - [ ] Architecture / ADR links not crowding the lede  
 - [ ] **Badge set matches repo type** (image producer / template / PyPI module / hub)  
-- [ ] Image producers include **Docker image + GHCR + Release + CI** (Compose only if first-class on producer)  
+- [ ] Image producers include **Docker image + GHCR + Release + CI** (Compose only if first-class on producer)
+- [ ] A template that pins a GHCR image uses the same `X.Y.Z` as the producer release and the image tag  
 - [ ] Badges resolve (no shields 404); GHCR package URL matches the published package name  
 - [ ] Full HTTPS links to sibling `xgic/*` repos  
 - [ ] AGENTS.md / catalog / BASE-STANDARDS linked  
